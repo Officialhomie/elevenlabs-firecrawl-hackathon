@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RoundTable</title>
+  <title>Triage</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -324,7 +324,7 @@
 </head>
 <body>
   <header>
-    <h1>RoundTable</h1>
+    <h1>Triage</h1>
     <p>AI experts debate any topic</p>
   </header>
 
@@ -447,7 +447,7 @@
 
       try {
         // Start pipeline
-        const res = await fetch('/api/roundtable', {
+        const res = await fetch('/api/triage', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topic }),
@@ -462,7 +462,7 @@
 
         // Listen to SSE events
         await new Promise((resolve, reject) => {
-          const evtSource = new EventSource('/api/roundtable/' + id + '/events');
+          const evtSource = new EventSource('/api/triage/' + id + '/events');
 
           evtSource.onmessage = (e) => {
             const event = JSON.parse(e.data);
@@ -489,7 +489,7 @@
         });
 
         // Fetch result
-        const resultRes = await fetch('/api/roundtable/' + id);
+        const resultRes = await fetch('/api/triage/' + id);
         if (!resultRes.ok) {
           const err = await resultRes.json();
           throw new Error(err.error || 'Failed to fetch result');

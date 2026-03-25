@@ -33,17 +33,17 @@ Copy `.env.example` to `.env` and populate:
 
 ## Architecture
 
-**RoundTable** — user submits a topic → web research → Claude generates a multi-agent debate script → ElevenLabs renders it as multi-voice audio with per-segment timestamps → browser plays audio with synchronized transcript highlighting.
+**Triage** — user submits a topic → web research → Claude generates a multi-agent debate script → ElevenLabs renders it as multi-voice audio with per-segment timestamps → browser plays audio with synchronized transcript highlighting.
 
 ```
-POST /api/roundtable
+POST /api/triage
   → Firecrawl search (5 results, scraped to markdown)  [researcher.ts]
   → Claude generates 12–18 line debate script           [scriptGenerator.ts + llmAdapter.ts]
   → ElevenLabs textToDialogue.convertWithTimestamps()   [dialogueRenderer.ts]
   → { audioBase64, transcript[], sources[] }
 
-GET /api/roundtable/:id/events   SSE pipeline progress stream
-GET /api/roundtable/:id          Fetch completed result
+GET /api/triage/:id/events   SSE pipeline progress stream
+GET /api/triage/:id          Fetch completed result
 GET /                            Static frontend (src/public/index.html)
 ```
 

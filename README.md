@@ -1,4 +1,4 @@
-# RoundTable
+# Triage
 
 A multi-agent AI discussion platform. You provide a topic. Three specialist AI agents research it via the web, debate it with distinct perspectives, and deliver the result as multi-voice audio with a synchronized transcript.
 
@@ -55,14 +55,14 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Architecture
 
 ```
-POST /api/roundtable          { topic }
+POST /api/triage          { topic }
   → researcher.ts             Firecrawl search (5 results, scraped to markdown)
   → scriptGenerator.ts        Claude generates 12–18 line debate script
   → dialogueRenderer.ts       ElevenLabs textToDialogue.convertWithTimestamps()
-  → RoundTableResult          { audioBase64, transcript[], sources[] }
+  → TriageResult          { audioBase64, transcript[], sources[] }
 
-GET /api/roundtable/:id/events   SSE stream of pipeline progress
-GET /api/roundtable/:id          Fetch completed result
+GET /api/triage/:id/events   SSE stream of pipeline progress
+GET /api/triage/:id          Fetch completed result
 GET /                            Static frontend (src/public/index.html)
 ```
 

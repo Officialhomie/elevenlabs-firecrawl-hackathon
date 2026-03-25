@@ -17,7 +17,7 @@ export interface PipelineEvent {
   readonly message: string;
 }
 
-export interface RoundTableResult {
+export interface TriageResult {
   readonly id: string;
   readonly topic: string;
   readonly title: string;
@@ -29,7 +29,7 @@ export interface RoundTableResult {
 export async function runPipeline(
   topic: string,
   onProgress: (event: PipelineEvent) => void,
-): Promise<RoundTableResult> {
+): Promise<TriageResult> {
   const id = uuidv4();
   const agents = loadAgents();
 

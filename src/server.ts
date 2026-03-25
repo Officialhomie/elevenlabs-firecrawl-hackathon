@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   runPipeline,
   type PipelineEvent,
-  type RoundTableResult,
+  type TriageResult,
 } from "./lib/pipeline.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -18,7 +18,7 @@ app.use(express.static(path.join(__dirname, "public")));
 interface Session {
   readonly topic: string;
   events: PipelineEvent[];
-  result: RoundTableResult | null;
+  result: TriageResult | null;
   error: string | null;
   done: boolean;
   listeners: Array<(event: PipelineEvent) => void>;
@@ -26,8 +26,8 @@ interface Session {
 
 const sessions = new Map<string, Session>();
 
-// Start a new roundtable discussion
-app.post("/api/roundtable", (req, res) => {
+// Start a new triage session
+app.post("/api/triage", (req, res) => {
   const { topic } = req.body as { topic?: string };
   if (!topic?.trim()) {
     res.status(400).json({ error: "topic is required" });
@@ -71,7 +71,7 @@ app.post("/api/roundtable", (req, res) => {
 });
 
 // SSE stream of pipeline progress
-app.get("/api/roundtable/:id/events", (req, res) => {
+app.get("/api/triage/:id/events", (req, res) => {
   const session = sessions.get(req.params.id);
   if (!session) {
     res.status(404).json({ error: "session not found" });
@@ -112,7 +112,7 @@ app.get("/api/roundtable/:id/events", (req, res) => {
 });
 
 // Fetch completed result
-app.get("/api/roundtable/:id", (req, res) => {
+app.get("/api/triage/:id", (req, res) => {
   const session = sessions.get(req.params.id);
   if (!session) {
     res.status(404).json({ error: "session not found" });
@@ -131,5 +131,5 @@ app.get("/api/roundtable/:id", (req, res) => {
 
 const PORT = parseInt(process.env.PORT || "3000", 10);
 app.listen(PORT, () => {
-  console.log(`RoundTable server running at http://localhost:${PORT}`);
+  console.log(`Triage server running at http://localhost:${PORT}`);
 });

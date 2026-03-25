@@ -17,7 +17,7 @@ function buildSystemPrompt(agents: readonly AgentConfig[]): string {
     .map((a) => `- ${a.name} (${a.role}): ${a.personality}`)
     .join("\n");
 
-  return `You are a script writer for "RoundTable," a multi-agent discussion show.
+  return `You are a script writer for "Triage," a multi-agent discussion show.
 You write structured dialogue scripts between exactly 3 specialists.
 
 The speakers:
