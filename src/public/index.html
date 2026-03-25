@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoundTable</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e4e4e7;
+      --text-muted: #8b8d98;
+      --accent: #6EC1E4;
+      --ada: #6EC1E4;
+      --rex: #E86452;
+      --miko: #5ECE7B;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      padding: 48px 24px 32px;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 1.1rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 720px;
+      padding: 0 24px 64px;
+    }
+
+    /* Input Section */
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .input-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-row button {
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #000;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+
+    .input-row button:hover { opacity: 0.9; }
+    .input-row button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .suggestions button {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .suggestions button:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Progress Section */
+    .progress-section {
+      margin-top: 32px;
+      display: none;
+    }
+
+    .progress-section.active { display: block; }
+
+    .progress-steps {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-step {
+      flex: 1;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: border-color 0.3s, opacity 0.3s;
+      opacity: 0.4;
+    }
+
+    .progress-step.active {
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .progress-step.done {
+      border-color: var(--miko);
+      opacity: 0.7;
+    }
+
+    .progress-step .step-icon {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-step .step-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .progress-message {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Result Section */
+    .result-section {
+      margin-top: 32px;
+      display: none;
+    }
+
+    .result-section.active { display: block; }
+
+    .result-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* Audio Player */
+    .audio-player {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .audio-player audio {
+      width: 100%;
+      height: 48px;
+    }
+
+    /* Transcript */
+    .transcript {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 24px;
+    }
+
+    .transcript-line {
+      display: flex;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .transcript-line:hover {
+      background: var(--surface);
+    }
+
+    .transcript-line.active {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .speaker-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      color: #000;
+    }
+
+    .speaker-info {
+      flex: 1;
+    }
+
+    .speaker-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .speaker-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .transcript-line.active .speaker-text {
+      color: var(--text);
+    }
+
+    /* Sources */
+    .sources {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .sources h3 {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sources a {
+      display: block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sources a:hover { text-decoration: underline; }
+
+    /* Error */
+    .error-message {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 10px;
+      background: rgba(232, 100, 82, 0.1);
+      border: 1px solid var(--rex);
+      color: var(--rex);
+      text-align: center;
+      display: none;
+    }
+
+    .error-message.active { display: block; }
+
+    /* Spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RoundTable</h1>
+    <p>AI experts debate any topic</p>
+  </header>
+
+  <main>
+    <div class="input-section">
+      <div class="input-row">
+        <input
+          type="text"
+          id="topicInput"
+          placeholder="Enter a topic for the panel to discuss..."
+          autocomplete="off"
+        />
+        <button id="startBtn" onclick="startDiscussion()">Start</button>
+      </div>
+      <div class="suggestions">
+        <button onclick="suggest('Should startups use AI coding assistants?')">AI coding assistants</button>
+        <button onclick="suggest('The future of remote work in 2026')">Remote work future</button>
+        <button onclick="suggest('Is nuclear energy the answer to climate change?')">Nuclear energy debate</button>
+      </div>
+    </div>
+
+    <div class="progress-section" id="progressSection">
+      <div class="progress-steps">
+        <div class="progress-step" id="step-researching">
+          <div class="step-icon">1</div>
+          <div class="step-label">Research</div>
+        </div>
+        <div class="progress-step" id="step-generating">
+          <div class="step-icon">2</div>
+          <div class="step-label">Script</div>
+        </div>
+        <div class="progress-step" id="step-rendering">
+          <div class="step-icon">3</div>
+          <div class="step-label">Audio</div>
+        </div>
+      </div>
+      <div class="progress-message" id="progressMessage">
+        <span class="spinner"></span> Starting...
+      </div>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <div class="result-section" id="resultSection">
+      <div class="result-title" id="resultTitle"></div>
+      <div class="audio-player">
+        <audio id="audioPlayer" controls preload="auto"></audio>
+      </div>
+      <div class="transcript" id="transcript"></div>
+      <div class="sources" id="sourcesSection">
+        <h3>Sources</h3>
+        <div id="sourcesList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const topicInput = document.getElementById('topicInput');
+    const startBtn = document.getElementById('startBtn');
+    const progressSection = document.getElementById('progressSection');
+    const progressMessage = document.getElementById('progressMessage');
+    const errorMessage = document.getElementById('errorMessage');
+    const resultSection = document.getElementById('resultSection');
+    const resultTitle = document.getElementById('resultTitle');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const transcript = document.getElementById('transcript');
+    const sourcesList = document.getElementById('sourcesList');
+
+    let currentSegments = [];
+
+    function suggest(topic) {
+      topicInput.value = topic;
+      topicInput.focus();
+    }
+
+    topicInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startDiscussion();
+    });
+
+    function setStepState(stage, state) {
+      const el = document.getElementById('step-' + stage);
+      if (!el) return;
+      el.classList.remove('active', 'done');
+      if (state) el.classList.add(state);
+    }
+
+    const stageOrder = ['researching', 'generating', 'rendering'];
+
+    function updateProgress(event) {
+      const idx = stageOrder.indexOf(event.stage);
+      if (idx >= 0) {
+        // Mark previous stages as done
+        for (let i = 0; i < idx; i++) {
+          setStepState(stageOrder[i], 'done');
+        }
+        setStepState(event.stage, 'active');
+      }
+      if (event.message) {
+        progressMessage.innerHTML = '<span class="spinner"></span> ' + escapeHtml(event.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function startDiscussion() {
+      const topic = topicInput.value.trim();
+      if (!topic) return;
+
+      // Reset UI
+      startBtn.disabled = true;
+      progressSection.classList.add('active');
+      resultSection.classList.remove('active');
+      errorMessage.classList.remove('active');
+      stageOrder.forEach(s => setStepState(s, ''));
+      progressMessage.innerHTML = '<span class="spinner"></span> Starting...';
+
+      try {
+        // Start pipeline
+        const res = await fetch('/api/roundtable', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Failed to start discussion');
+        }
+
+        const { id } = await res.json();
+
+        // Listen to SSE events
+        await new Promise((resolve, reject) => {
+          const evtSource = new EventSource('/api/roundtable/' + id + '/events');
+
+          evtSource.onmessage = (e) => {
+            const event = JSON.parse(e.data);
+
+            if (event.stage === 'done') {
+              evtSource.close();
+              resolve();
+              return;
+            }
+
+            if (event.stage === 'error') {
+              evtSource.close();
+              reject(new Error(event.message));
+              return;
+            }
+
+            updateProgress(event);
+          };
+
+          evtSource.onerror = () => {
+            evtSource.close();
+            reject(new Error('Lost connection to server'));
+          };
+        });
+
+        // Fetch result
+        const resultRes = await fetch('/api/roundtable/' + id);
+        if (!resultRes.ok) {
+          const err = await resultRes.json();
+          throw new Error(err.error || 'Failed to fetch result');
+        }
+
+        const result = await resultRes.json();
+        showResult(result);
+
+      } catch (err) {
+        errorMessage.textContent = err.message;
+        errorMessage.classList.add('active');
+        progressSection.classList.remove('active');
+      } finally {
+        startBtn.disabled = false;
+      }
+    }
+
+    function showResult(result) {
+      progressSection.classList.remove('active');
+      resultSection.classList.add('active');
+
+      resultTitle.textContent = result.title;
+
+      // Audio
+      const audioBlob = base64ToBlob(result.audioBase64, 'audio/mpeg');
+      audioPlayer.src = URL.createObjectURL(audioBlob);
+
+      // Transcript
+      currentSegments = result.transcript;
+      transcript.innerHTML = '';
+
+      result.transcript.forEach((seg, idx) => {
+        const line = document.createElement('div');
+        line.className = 'transcript-line';
+        line.dataset.index = idx;
+        line.onclick = () => {
+          audioPlayer.currentTime = seg.startTime;
+          audioPlayer.play();
+        };
+
+        const badge = document.createElement('div');
+        badge.className = 'speaker-badge';
+        badge.style.backgroundColor = seg.color;
+        badge.textContent = seg.speaker[0];
+
+        const info = document.createElement('div');
+        info.className = 'speaker-info';
+
+        const name = document.createElement('div');
+        name.className = 'speaker-name';
+        name.style.color = seg.color;
+        name.textContent = seg.speaker;
+
+        const text = document.createElement('div');
+        text.className = 'speaker-text';
+        text.textContent = seg.text;
+
+        info.appendChild(name);
+        info.appendChild(text);
+        line.appendChild(badge);
+        line.appendChild(info);
+        transcript.appendChild(line);
+      });
+
+      // Sources
+      sourcesList.innerHTML = '';
+      if (result.sources && result.sources.length > 0) {
+        result.sources.forEach((s) => {
+          const a = document.createElement('a');
+          a.href = s.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = s.title;
+          sourcesList.appendChild(a);
+        });
+      } else {
+        sourcesList.innerHTML = '<span style="color:var(--text-muted);font-size:0.9rem">No web sources used</span>';
+      }
+
+      // Transcript sync
+      audioPlayer.ontimeupdate = () => {
+        const t = audioPlayer.currentTime;
+        const lines = transcript.querySelectorAll('.transcript-line');
+        lines.forEach((line, idx) => {
+          const seg = currentSegments[idx];
+          if (seg && t >= seg.startTime && t < seg.endTime) {
+            if (!line.classList.contains('active')) {
+              line.classList.add('active');
+              line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          } else {
+            line.classList.remove('active');
+          }
+        });
+      };
+    }
+
+    function base64ToBlob(base64, mime) {
+      const bytes = atob(base64);
+      const arr = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        arr[i] = bytes.charCodeAt(i);
+      }
+      return new Blob([arr], { type: mime });
+    }
+  </script>
+</body>
+</html>
